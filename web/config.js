@@ -3,7 +3,7 @@
   "use strict";
 
   var config = {
-    version: "0.1.0",
+    version: "0.1.2",
     appName: "KenEasy Word Converter",
     storageKeys: {
       language: "keneasy-word-lang",

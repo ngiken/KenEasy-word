@@ -23,7 +23,7 @@
 <br/>
 
 <img alt="Use online" src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%BF%E7%94%A8-ngiken.github.io-fb7299?style=for-the-badge">
-<img alt="Version" src="https://img.shields.io/badge/version-0.1.1-0071e3?style=for-the-badge">
+<img alt="Version" src="https://img.shields.io/badge/version-0.1.2-0071e3?style=for-the-badge">
 <img alt="Privacy" src="https://img.shields.io/badge/privacy-local%20only-00aeec?style=for-the-badge">
 <img alt="Tests" src="https://img.shields.io/badge/e2e-32%2F32-27c499?style=for-the-badge">
 <img alt="License" src="https://img.shields.io/badge/license-MIT-9aa4b2?style=for-the-badge">
@@ -155,6 +155,11 @@ python -m http.server 5173 --directory web
 ---
 
 ## 更新记录
+
+### v0.1.2
+
+- 启用本地设置持久化（`keneasy-word-settings-v1`），自动记住上次选用的输出格式、合并方式、纸张、页边距、排版风格与首行缩进，刷新页面自动恢复并同步预设高亮
+- 统一 `config.js`、页面与中英文 README 版本号至 `0.1.2`
 
 ### v0.1.1
 

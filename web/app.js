@@ -181,6 +181,7 @@
 
     renderPresets();
     syncOptionsVisibility();
+    saveSettings();
     showToast(t("presetApplied", { name: t(preset.nameKey) }));
   }
 
@@ -200,6 +201,51 @@
   // -------------------------------------------------------------
   // Settings & Visibility
   // -------------------------------------------------------------
+  function setSelectIfValid(selectEl, value) {
+    if (!selectEl || typeof value !== "string") return;
+    for (var i = 0; i < selectEl.options.length; i++) {
+      if (selectEl.options[i].value === value) {
+        selectEl.value = value;
+        return;
+      }
+    }
+  }
+
+  function loadSettings() {
+    if (!config.storageKeys || !config.storageKeys.settings) return;
+    try {
+      var raw = localStorage.getItem(config.storageKeys.settings);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return;
+      setSelectIfValid(els.optTargetFormat, saved.targetFormat);
+      setSelectIfValid(els.optDelivery, saved.delivery);
+      if (typeof saved.zipBundle === "boolean" && els.optZipBundle) els.optZipBundle.checked = saved.zipBundle;
+      setSelectIfValid(els.optPageSize, saved.pageSize);
+      setSelectIfValid(els.optMargin, saved.margin);
+      setSelectIfValid(els.optTypography, saved.typography);
+      if (typeof saved.firstLineIndent === "boolean" && els.optFirstLineIndent) els.optFirstLineIndent.checked = saved.firstLineIndent;
+      if (typeof saved.filename === "string" && els.optFilename) els.optFilename.value = saved.filename;
+    } catch (_) {}
+  }
+
+  function saveSettings() {
+    if (!config.storageKeys || !config.storageKeys.settings) return;
+    try {
+      var payload = {
+        targetFormat: els.optTargetFormat ? els.optTargetFormat.value : "docx",
+        delivery: els.optDelivery ? els.optDelivery.value : "separate",
+        zipBundle: els.optZipBundle ? els.optZipBundle.checked : true,
+        pageSize: els.optPageSize ? els.optPageSize.value : "a4",
+        margin: els.optMargin ? els.optMargin.value : "normal",
+        typography: els.optTypography ? els.optTypography.value : "modern",
+        firstLineIndent: els.optFirstLineIndent ? els.optFirstLineIndent.checked : false,
+        filename: els.optFilename ? els.optFilename.value : "",
+      };
+      localStorage.setItem(config.storageKeys.settings, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
   function syncOptionsVisibility() {
     var format = els.optTargetFormat ? els.optTargetFormat.value : "docx";
     var delivery = els.optDelivery ? els.optDelivery.value : "separate";
@@ -791,20 +837,19 @@
     }
 
     // Settings changes
-    if (els.optTargetFormat) {
-      els.optTargetFormat.addEventListener("change", function () {
-        syncOptionsVisibility();
-        renderPresets();
-      });
+    function handleSettingChange() {
+      syncOptionsVisibility();
+      renderPresets();
+      saveSettings();
     }
-    if (els.optDelivery) {
-      els.optDelivery.addEventListener("change", function () {
-        syncOptionsVisibility();
-        renderPresets();
-      });
-    }
+    [els.optTargetFormat, els.optDelivery, els.optZipBundle, els.optPageSize, els.optMargin, els.optTypography, els.optFirstLineIndent].forEach(function (el) {
+      if (el) el.addEventListener("change", handleSettingChange);
+    });
     if (els.optFilename) {
-      els.optFilename.addEventListener("input", syncOptionsVisibility);
+      els.optFilename.addEventListener("input", function () {
+        syncOptionsVisibility();
+        saveSettings();
+      });
     }
 
     // Queue buttons
@@ -819,6 +864,7 @@
     cacheElements();
     initTheme();
     initLanguage();
+    loadSettings();
     bindEvents();
     renderPresets();
     renderQueue();
